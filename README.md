@@ -44,7 +44,7 @@ Besides the application, this repository carries the **starter files** of the bo
 |------|------------|
 | `terraform/` | The starter: providers, variables, the key pair, the VPC and the `web-server`, with numbered `TODO`s for the rest |
 | `deploy.sh` | The starter deployment script: the web tier is done as an example, the data and worker tiers are yours |
-| `systemd/` | `vote.service` is a complete example; `worker.service` and `result.service` are started for you |
+| `systemd/` | `vote.service` is a complete example; you write `worker.service` and `result.service` the same way |
 | `teardown.sh` | Destroys what Terraform created (then empty your state bucket and run the teardown proof) |
 | `CHECKLIST.md` | Your day-by-day checklist for the week |
 | `.lab/handle.sh` | Prints your handle (your IAM user name in lowercase), which the Terraform starter reads |
