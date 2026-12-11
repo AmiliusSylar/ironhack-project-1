@@ -36,6 +36,21 @@ In the bootcamp the services are grouped by what they need, not one machine per 
 
 There are no containers in Project 1: each service is started by a systemd unit. Docker comes in the next block of the course, so the Docker instructions further down are for reference.
 
+## Project 1 starters in this repository
+
+Besides the application, this repository carries the **starter files** of the bootcamp's Project 1, so you find everything in one place:
+
+| Path | What it is |
+|------|------------|
+| `terraform/` | The starter: providers, variables, the key pair, the VPC and the `web-server`, with numbered `TODO`s for the rest |
+| `deploy.sh` | The starter deployment script: the web tier is done as an example, the data and worker tiers are yours |
+| `systemd/` | `vote.service` is a complete example; `worker.service` and `result.service` are started for you |
+| `teardown.sh` | Destroys what Terraform created (then empty your state bucket and run the teardown proof) |
+| `CHECKLIST.md` | Your day-by-day checklist for the week |
+| `.lab/handle.sh` | Prints your handle (your IAM user name in lowercase), which the Terraform starter reads |
+
+Your instructor's **checker** (`verify.sh`, about 35 checks against your real AWS account, and the teardown proof) and the questions you hand in (`SUBMISSION.md`) live in the starter kit, **`professordiogodev/devops-lab-project-1-voting-app`**. Fork that one to submit. The application code never changes: your servers deploy this repository at commit **`2963841`**, so everybody runs the same code whatever `main` looks like.
+
 ## What is different from the original
 
 - Every host, port and credential is read from an environment variable, so the services can run on different machines (see the table below).

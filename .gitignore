@@ -24,3 +24,8 @@ venv/
 crash.log
 *.tfvars
 *.tfvars.json
+
+# Project 1: the SSH key Terraform writes, local secrets and the deployment's own known_hosts
+*.pem
+.secrets/
+.known_hosts
