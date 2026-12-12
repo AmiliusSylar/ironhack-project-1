@@ -1,0 +1,47 @@
+# Submission
+
+Fork URL: <!-- paste the URL of your fork here -->
+
+## Files to commit
+
+- [ ] `terraform/` with all your `.tf` files, `deploy.sh`, `systemd/` (one unit per service), `README.md` and a diagram in `docs/` or the README
+
+## Questions
+
+Answer in your own words. Where a question asks for output, paste it in a code block.
+
+### Q1. Draw the path of one vote: browser, the vote service on the web server, Redis on the data server, the worker, PostgreSQL on the data server, the result service on the web server, browser. For each arrow say the protocol, the port and which security group rule allows it.
+
+**Your answer:**
+
+<!-- replace this line with your answer -->
+
+### Q2. By default the apps look for the hosts `redis` and `db` and for the user and password `postgres`, and they can be told otherwise through environment variables. How did you make them find the data server on three machines, and why that way? What would you do about the default password, and where must a real one never be written? What did you try first and what went wrong?
+
+**Your answer:**
+
+<!-- replace this line with your answer -->
+
+### Q3. Run `./deploy.sh` twice and paste the end of both. What did you do to make the second run safe? Which parts of your deployment are still manual or fragile? What would you want a tool to do for you?
+
+**Your answer:**
+
+<!-- replace this line with your answer -->
+
+### Q4. (Optional: only if you opened one.) Paste the link to your pull request to `dockersamples/example-voting-app`. What did you change and why? What did you check on the open issues and pull requests before you started? How did you test it on your servers, and what did you not test? What might a maintainer push back on?
+
+**Your answer:**
+
+<!-- replace this line with your answer -->
+
+### Q5. Paste the output of `./verify.sh`. It must end with **ALL CHECKS PASSED**.
+
+**Your answer:**
+
+<!-- replace this line with your answer -->
+
+### Q6. **Tear down.** Paste the output of `./verify-teardown.sh`. It must end with **TEARDOWN VERIFIED**.
+
+**Your answer:**
+
+<!-- replace this line with your answer -->

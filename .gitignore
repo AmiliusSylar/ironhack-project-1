@@ -29,3 +29,8 @@ crash.log
 *.pem
 .secrets/
 .known_hosts
+
+# Project 1: keys, secrets and local files never go to git
+.env
+*.env
+!.lab/config.env

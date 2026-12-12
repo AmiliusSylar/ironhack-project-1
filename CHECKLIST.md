@@ -1,6 +1,6 @@
 # Project 1: Your Week Checklist
 
-A week is long enough to get lost in. This page is your map. Tick the boxes as you go (this is the `CHECKLIST.md` of your fork: edit the file and change `[ ]` to `[x]`), and read the end-of-day routine out loud on Day 1: it is what keeps the week calm.
+A week is long enough to get lost in. This page is your map. Tick the boxes as you go (this list is also the `CHECKLIST.md` in your fork: change `[ ]` to `[x]`), and read the end-of-day routine out loud on Day 1: it is what keeps the week calm.
 
 > **Tip:** How to use it. Do the items in order. If a day is going badly, do not skip ahead: shrink the problem. One service, one server, one command. The "you can show" line at the end of each day is how you know you are on track, and it is what you will say at the next stand-up.
 
@@ -13,11 +13,11 @@ Do these once, today, so that nothing surprises you on Wednesday.
 - [ ] I can log in to AWS from my terminal: `aws sts get-caller-identity` prints my user
 - [ ] `terraform version` says **1.10 or newer**
 - [ ] `ssh`, `git`, `curl` and Python 3 work in my terminal (WSL on Windows, my OrbStack machine on a Mac)
-- [ ] I **forked** `devops-lab-project-1-voting-app` and cloned **my fork**
+- [ ] I **forked** `professordiogodev/ironhack-project-1` and cloned **my fork**. It holds the application and everything else I need
 - [ ] I know my **handle** (`.lab/handle.sh` prints it) and I know my current public IP (`curl https://checkip.amazonaws.com`)
 - [ ] I wrote my IP in `terraform/terraform.tfvars` (one line: `my_ip_cidr = "1.2.3.4/32"`, with **my** address), so I never retype it. When my network changes, I edit that line and run `terraform apply`
-- [ ] I ran `./verify.sh` on the empty fork and saw it fail on the first AWS check. That is normal and it proves the checker works
-- [ ] I cloned the application next to my project: `git clone https://github.com/professordiogodev/ironhack-project-1 app` and `git -C app checkout 2963841`
+- [ ] I ran `./verify.sh` on the fresh fork and saw it fail on the first AWS check. That is normal and it proves the checker works
+- [ ] I know I must **not** delete or edit the `.lab/` folder, and I must not change the application code (`vote/`, `worker/`, `result/`)
 - [ ] I made a file called `notes.md` for "what went wrong and how I fixed it". Your submission asks for one of those stories
 
 ---
@@ -26,18 +26,18 @@ Do these once, today, so that nothing surprises you on Wednesday.
 
 **Morning: read before you build**
 
-- [ ] I read the brief (in the course) once from top to bottom
-- [ ] I opened `app/vote`, `app/worker` and `app/result` and found which **environment variables** each one reads, and what they use if the variable is missing
+- [ ] I read the brief once from top to bottom
+- [ ] I opened `vote/`, `worker/` and `result/` and found which **environment variables** each one reads, and what they use if the variable is missing
 - [ ] I can say in one sentence **why** the services are grouped the way they are (web, worker, data)
 - [ ] I drew my plan on paper: three machines, who talks to whom, on which port
 - [ ] I wrote my **security group table**: for each rule, who is allowed in, on which port, and why
 
 **Afternoon: Terraform**
 
-- [ ] I read every file in `terraform/` and I know what each `TODO` asks for
-- [ ] The private subnets, the NAT Gateway and the routes are written
-- [ ] The worker and data security groups are written (rules point to **security groups**, not CIDR blocks)
-- [ ] The two other servers are written, with a size I can defend
+- [ ] I read the files in `terraform/` and I know what is given (the providers, my handle and tags, two variables) and what is mine
+- [ ] The network is written: public and private subnets, the NAT Gateway and the routes
+- [ ] The three security groups are written (rules point to **security groups**, not CIDR blocks)
+- [ ] The three servers are written, each with a size I can defend
 - [ ] `terraform plan` makes sense when I read it, and then `terraform apply` works
 - [ ] I can `ssh` into the `web-server`
 
@@ -47,9 +47,8 @@ Do these once, today, so that nothing surprises you on Wednesday.
 
 ## Day 2: Reach every server and run the data tier
 
-- [ ] I can SSH to the **worker** and **data** servers **through the jump host** (`ssh -J` or a `ProxyCommand`)
-- [ ] Redis is installed on the data server and listens on its **private** address, not only on `127.0.0.1`
-- [ ] PostgreSQL is installed, listens on its private address, and allows only the two subnets that need it
+- [ ] I can SSH to the **worker** and **data** servers **through the jump host** (see "Reaching the private servers" in the brief)
+- [ ] Redis and PostgreSQL run on the data server and accept the connections they must
 - [ ] `redis-cli -h <data ip> ping` answers `PONG` from the `web-server`
 - [ ] PostgreSQL answers from the `worker-server` and **times out from my laptop** (that is the point)
 - [ ] I decided how `redis` and `db` will resolve (hosts file or variables in the unit) and I wrote down why
@@ -73,7 +72,7 @@ Do these once, today, so that nothing surprises you on Wednesday.
 
 - [ ] `deploy.sh` configures data, then worker, then web, with a health check after each tier
 - [ ] It exits with an error if something fails, and running it **twice** changes nothing and breaks nothing
-- [ ] My own `README.md` explains how to provision, deploy and reach the private servers (replace the starter kit's README; copy it to `docs/starter-kit.md` first if you want to keep it)
+- [ ] My own `README.md` explains how to provision, deploy and reach the private servers. I **replaced the starter README** and deleted its first line
 
 **You can show:** a vote on the result page, a rebooted server whose service came back, and `deploy.sh` running end to end at least once.
 

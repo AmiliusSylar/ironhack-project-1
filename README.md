@@ -1,192 +1,22 @@
-<!-- © 2024 | Ironhack -->
+<!-- project-1-starter-readme: delete this line when you replace this file with your own README -->
+# Project 1: the Voting App on three AWS servers
 
----
+This is the repository of Project 1 of the Ironhack DevOps and Cloud Engineering bootcamp. **Fork it and work in your fork.** The brief, with everything you must build, is in the course.
 
-# Multi-Stack Voting Application (Example Voting App)
-
-**A distributed practice app for DevOps.** People vote between two options on a web page, and a second page shows the totals live. It is made of **five services written in three languages**, and each one has to find the others over the network. This copy of the [Docker Example Voting App](https://github.com/dockersamples/example-voting-app) has a few fixes (see [What is different](#what-is-different-from-the-original)) and is the code used in the Ironhack DevOps bootcamp **Project 1**, where the five services run on three AWS servers.
-
-## The five services
-
-| Service | Language | What it does | Port |
-|---------|----------|--------------|------|
-| `vote` (folder `vote/`) | Python (Flask, gunicorn) | The page where people vote. Pushes every vote to Redis | 80, or `PORT` |
-| Redis | | A queue that holds the votes until the worker takes them | 6379 |
-| `worker` (folder `worker/`) | .NET 10 | Takes votes from Redis and writes them to PostgreSQL. It calls out, nobody calls it | none |
-| PostgreSQL | | The database that stores the votes for good | 5432 |
-| `result` (folder `result/`) | Node.js (Express, socket.io) | Reads PostgreSQL every second and shows the totals live | 4000, or `PORT` |
-
-One vote travels: browser, `vote`, Redis, `worker`, PostgreSQL, `result`, browser.
-
-![The five services: a user reaches vote and result; vote writes to redis; the worker reads redis and writes to db; result reads db](https://raw.githubusercontent.com/dockersamples/example-voting-app/main/architecture.excalidraw.png)
-
-*The five services and who talks to whom (picture from the original Docker project).*
-
-## The same app on three AWS servers (bootcamp Project 1)
-
-In the bootcamp the services are grouped by what they need, not one machine per service, and every machine may talk only to the machines that need it:
-
-| Machine | Runs | Why together |
-|---------|------|--------------|
-| `web-server` (public subnet) | `vote` (port 80) and `result` (port 8080) | Two small web apps with no state, both facing the internet |
-| `worker-server` (private subnet) | the `worker` | It only calls out; it needs no open port |
-| `data-server` (private subnet) | Redis (6379) and PostgreSQL (5432) | Both keep the data, both must stay private |
-
-![Network map: internet users reach vote on port 80 and result on port 8080 on the web-server; vote uses redis on port 6379 and result uses postgres on port 5432 on the db-server; the worker-server uses redis and postgres](https://raw.githubusercontent.com/professordiogodev/devops-bootcamp-charts/main/chart-project-1-network.png)
-
-There are no containers in Project 1: each service is started by a systemd unit. Docker comes in the next block of the course, so the Docker instructions further down are for reference.
-
-## Project 1 starters in this repository
-
-Besides the application, this repository carries the **starter files** of the bootcamp's Project 1:
+## What is here
 
 | Path | What it is |
 |------|------------|
-| `terraform/` | `providers.tf`, `variables.tf` and `keypair.tf` are given. `network.tf`, `security.tf`, `servers.tf` and `outputs.tf` are empty: you write them |
-| `deploy.sh` | The starter deployment script: the web build is an example, the rest has `TODO`s that state the goal |
-| `systemd/` | An empty folder: you write one unit file per service |
-| `teardown.sh` | Destroys what Terraform created (then empty your state bucket and run the teardown proof) |
-| `CHECKLIST.md` | Your day-by-day checklist for the week |
+| `vote/`, `worker/`, `result/` | The application: five services in three languages (Redis and PostgreSQL are the other two). **You may not change this code.** You configure it from the outside |
+| `terraform/` | Your infrastructure. `providers.tf`, `variables.tf` are given because the checker relies on them. The other files are yours |
+| `deploy.sh` | Your deployment script. It has a short contract and nothing else |
+| `systemd/` | Your unit files, one per service |
+| `verify.sh` | The checker: your repository, your real AWS account and a real vote on your live app (about 35 checks) |
+| `SUBMISSION.md` | The questions you hand in |
+| `teardown.sh`, `verify-teardown.sh` | Destroy everything and prove nothing is left |
+| `CHECKLIST.md` | Your plan for the week |
+| `.lab/` | The checker and your handle. **Do not delete or edit it** |
 
-> [!WARNING]
-> **The `.lab/` folder is not in this repository.** The Terraform starter reads your handle (your IAM user name in lowercase) from `.lab/handle.sh`, and the instructor's checker (`verify.sh`, about 35 checks against your real AWS account), the teardown proof and the questions you hand in (`SUBMISSION.md`) live there too. They are only in the starter kit, **`professordiogodev/devops-lab-project-1-voting-app`**. Fork **that** one to do the project and to submit it, and never delete or edit its `.lab/` folder.
+## Your own README
 
-The application code never changes: your servers deploy this repository at commit **`2963841`**, so everybody runs the same code whatever `main` looks like.
-
-## What is different from the original
-
-- Every host, port and credential is read from an environment variable, so the services can run on different machines (see the table below).
-- The worker runs on the .NET 10 SDK, `result` on Node.js and `vote` on Python 3, all available from the Ubuntu 24.04 package sources.
-- `vote` serves its static files under `/vote`, so it also works behind a reverse proxy that routes only that path.
-
----
-
-## How to run each component (no Docker)
-
-Start the data first, then the three apps, and tell each app where its neighbours are with environment variables. The defaults (`redis`, `db`, `postgres`/`postgres`) only suit Docker Compose, where those names exist.
-
-| Variable | Read by | Default | Meaning |
-|----------|---------|---------|---------|
-| `REDIS_HOST`, `REDIS_PORT` | `vote`, `worker` (host only) | `redis`, `6379` | Where Redis is |
-| `DB_HOST`, `DB_USERNAME`, `DB_PASSWORD`, `DB_NAME` | `worker` | `db`, `postgres`, `postgres`, `postgres` | How the worker reaches PostgreSQL |
-| `PG_HOST`, `PG_PORT`, `PG_USER`, `PG_PASSWORD`, `PG_DATABASE` | `result` | `db`, `5432`, `postgres`, `postgres`, `postgres` | How `result` reaches PostgreSQL |
-| `PORT` | `vote`, `result` | `80`, `4000` | The port the web app listens on |
-| `OPTION_A`, `OPTION_B`, `VOTING_MODE` | `vote` (`VOTING_MODE` also the worker) | `Cats`, `Dogs`, `every-click` | The two options, and `every-click` or `one-per-voter` |
-
-Never write a real password in a file you commit. Pass it through the environment.
-
-### Redis
-
-Install Redis ([https://redis.io/docs/getting-started/](https://redis.io/docs/getting-started/)) and start it with `redis-server`. It listens on port 6379.
-
-### PostgreSQL
-
-Install PostgreSQL ([https://www.postgresql.org/download/](https://www.postgresql.org/download/)) and start it. Note the user and password you set (the defaults the apps expect are `postgres`/`postgres`). It listens on port 5432.
-
-### Worker (.NET)
-
-Install the .NET 10 SDK, then:
-
-```bash
-cd worker
-dotnet restore
-REDIS_HOST=localhost DB_HOST=localhost dotnet run
-```
-
-The worker connects to Redis and PostgreSQL and waits for votes.
-
-### Vote (Python)
-
-Python 3 with `pip`:
-
-```bash
-cd vote
-pip install -r requirements.txt
-REDIS_HOST=localhost PORT=8000 python app.py
-```
-
-Open [http://localhost:8000](http://localhost:8000). On Linux, ports below 1024 (such as the default 80) normally need root.
-
-### Result (Node.js)
-
-Node.js with `npm`:
-
-```bash
-cd result
-npm install
-PG_HOST=localhost node server.js
-```
-
-Open [http://localhost:4000](http://localhost:4000).
-
-**Check the whole path:** vote on the `vote` page, and the total on the `result` page must change within a few seconds. If it does not, look at the worker's output first: it says which host it could not reach.
-
----
-
-## Running the Entire Stack in Docker
-
-### Building and Running Individual Services
-
-You can build each service with Docker and run them individually:
-
-- **Vote (Python)**:
-  ```bash
-  docker build -t myorg/vote:latest ./vote
-  docker run --name vote -p 8080:80 myorg/vote:latest
-  ```
-  Visit [http://localhost:8080](http://localhost:8080).
-
-- **Redis** (official image, no build needed):
-  ```bash
-  docker run --name redis -p 6379:6379 redis:alpine
-  ```
-
-- **Worker (.NET)**:
-  ```bash
-  docker build -t myorg/worker:latest ./worker
-  docker run --name worker myorg/worker:latest
-  ```
-  
-- **Postgres**:
-  ```bash
-  docker run --name db -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:18-alpine
-  ```
-
-- **Result (Node.js)**:
-  ```bash
-  docker build -t myorg/result:latest ./result
-  docker run --name result -p 8081:80 myorg/result:latest
-  ```
-  Visit [http://localhost:8081](http://localhost:8081).
-
-### Using Docker Compose
-
-Before the first start, create a file named `.env` next to `docker-compose.yml` with one line, `DB_PASSWORD=` followed by a password of your choice (letters and digits only). Save it as plain text with exactly that name. Do not commit this file. Compose will not start without it, and to change the password later run `docker compose down -v` first.
-
-The easiest way to run the entire stack is via Docker Compose. From the project root directory:
-
-```bash
-docker compose up
-```
-
-This will:
-
-- Pull the prebuilt `pokfinner/vote`, `pokfinner/result` and `pokfinner/worker` images and run them. To run your own code instead, uncomment the `build:` lines in `docker-compose.yml`, indent them to line up with `image:`, and start with `docker compose up --build`.
-- Run Redis and Postgres from their official images.
-- Set up networks, volumes, and environment variables so all services can communicate.
-
-Visit [http://localhost:8080](http://localhost:8080) to vote and [http://localhost:8081](http://localhost:8081) to see results.
-
----
-
-## Notes on Platforms (arm64 vs amd64)
-
-If you’re on an arm64 machine (e.g., Apple Silicon M1/M2) and encounter issues with images or dependencies that assume amd64, you can use Docker `buildx`:
-
-```bash
-docker buildx build --platform linux/amd64 -t myorg/worker:latest ./worker
-```
-
-This ensures the image is built for the desired platform.
-
----
+When you write the project's README (how to provision, deploy and reach the private servers, plus your diagram), **replace this file** and delete the first line. The checker knows the difference.
