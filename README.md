@@ -13,8 +13,7 @@ This is the repository of Project 1 of the Ironhack DevOps and Cloud Engineering
 | `systemd/` | Your unit files, one per service |
 | `verify.sh` | The checker: your repository, your real AWS account and a real vote on your live app (about 35 checks) |
 | `SUBMISSION.md` | The questions you hand in |
-| `teardown.sh`, `verify-teardown.sh` | Destroy everything and prove nothing is left |
-| `CHECKLIST.md` | Your plan for the week |
+| `verify-teardown.sh` | After your `terraform destroy`, proves nothing that bills is left in AWS |
 | `.lab/` | The checker and your handle. **Do not delete or edit it** |
 
 ## Your own README
