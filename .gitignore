@@ -33,4 +33,3 @@ crash.log
 # Project 1: keys, secrets and local files never go to git
 .env
 *.env
-!.lab/config.env

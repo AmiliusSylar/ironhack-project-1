@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # deploy.sh: deploys the voting app on the three servers. Run it from the root of the repository after terraform apply.
 #
-# The contract (the checker reads this file):
+# What a good deploy script does:
 #   - strict mode (set -euo pipefail)
 #   - the addresses come from `terraform output`, never typed by hand
 #   - the order is: the data machine first, then the worker, then the web machine
