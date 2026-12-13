@@ -1,4 +1,4 @@
-# DONE FOR YOU: the providers, your handle and the tags (the checker relies on them). You add the backend block.
+# DONE FOR YOU: the providers, your handle and the tags. Do not remove the tags: verify-teardown.sh finds your resources by them.
 terraform {
   required_version = ">= 1.10"
   required_providers {
@@ -8,7 +8,7 @@ terraform {
     external = { source = "hashicorp/external", version = "~> 2.3" }
   }
 
-  # TODO (Day 1, once the rest works): remote state in S3, with use_lockfile and versioning on the bucket.
+  # Optional (stretch goal): remote state in S3, with use_lockfile and versioning on the bucket.
   # The bucket is named votingapp-tfstate-<handle>-<account id> (create it once by hand: Terraform cannot use a
   # bucket that does not exist yet) and the backend goes here.
 }
@@ -25,6 +25,6 @@ locals {
 provider "aws" {
   region = var.region
   default_tags {
-    tags = { Project = "votingapp", student = local.student } # the checker finds YOUR resources by these two tags
+    tags = { Project = "votingapp", student = local.student } # verify-teardown.sh finds YOUR resources by these two tags
   }
 }
