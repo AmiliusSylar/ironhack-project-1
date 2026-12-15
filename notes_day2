@@ -1,0 +1,33 @@
+Day 2: 
+
+- Starting off today by building the SSH key pair!
+
+- Now building the EC2 Instances. 
+- Asked Miguel to clairify that we need Ubuntu AWI
+- Researched a bit more about creating them via terraform
+- Before creating an E2 Instance, we need to know which image to use. We want Ubuntu 24.04 in this case, bit AMI IDs are specific to the reagion, and we don't want to hardcode old version's ID
+
+Use this command to get the current ubuntu version server image ID in our region: 
+aws ssm get-parameter 
+--name /aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id 
+--query "Parameter.Value" 
+--output text
+
+result: ami-0a084a1652a5603a3
+
+Update: yeah I should hardcode this instead, incase AWS pulls a
+
+Ami Learnign Moment! - I keptgetting positive terraform validates because I realized I forgot to CD into the terraform subfolder XD 
+Ami Learning Moment 2 - I also forgot to init in the begining which gave me more errors 
+
+
+Successful deployment! Outputs also show the defined variables and their values
+Successful SSH into the public web server! 
+
+Used eval "$(ssh-agent -s)" and ssh-add ../votingapp.pem in order to load the SSH key into memory and my private key into the agent. 
+
+Used ssh -A -i ../votingapp.pem ubuntu@web_public_ip, which allows the Web Server to use my local SSH agent to authenticate with another server, the -A ensures my private key isn't copied into Web server
+
+Successful SSH into Worker
+
+Successful SSH into Data

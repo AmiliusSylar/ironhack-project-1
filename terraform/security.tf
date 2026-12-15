@@ -12,16 +12,16 @@ resource "aws_security_group" "web_sg" {
   description = "Allow SSH and HTTP inbound traffic to the Web Server"
   vpc_id      = aws_vpc.main.id
 
-# Allow SSH from my own puublic IPaddress (set in Variables.tf) 
+  # Allow SSH from my own puublic IPaddress (set in Variables.tf) 
   ingress {
     description = "SSH from my public IP"
     from_port   = 22
     to_port     = 22
     protocol    = "tcp"
-    cidr_blocks = [var.my_ip_cidr]  # uses the variable we set up in Variables.tf 
+    cidr_blocks = [var.my_ip_cidr] # uses the variable we set up in Variables.tf 
   }
 
-# Allow visitors to access the whole vote application. This is the only port that should be open to the world.
+  # Allow visitors to access the whole vote application. This is the only port that should be open to the world.
   ingress {
     description = "HTTP from anywhere"
     from_port   = 80
@@ -30,7 +30,7 @@ resource "aws_security_group" "web_sg" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
-# Allow the visitors to access the results. 
+  # Allow the visitors to access the results. 
   ingress {
     description = "Access the Results"
     from_port   = 8080
@@ -39,7 +39,7 @@ resource "aws_security_group" "web_sg" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
-# Allow the web server to make outbound connections
+  # Allow the web server to make outbound connections
   egress {
     description = "Allow outbound connections from the web server"
     from_port   = 0
@@ -60,7 +60,7 @@ resource "aws_security_group" "worker_sg" {
   description = "Controls the traffic to the Worker server"
   vpc_id      = aws_vpc.main.id
 
-# Allow SSH from the web server only (the jump host)
+  # Allow SSH from the web server only (the jump host)
   ingress {
     description     = "SSH from Web Server"
     from_port       = 22
@@ -69,7 +69,7 @@ resource "aws_security_group" "worker_sg" {
     security_groups = [aws_security_group.web_sg.id] # Allows a connection from a machine that has the Web security group attached. Because the Web Server is the JUMP HOST. 
   }
 
-# Outbound connection to other services
+  # Outbound connection to other services
   egress {
     description = "Allow all outbound traffic"
     from_port   = 0
@@ -78,7 +78,7 @@ resource "aws_security_group" "worker_sg" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
-  tags = {  
+  tags = {
     Name    = "votingapp-worker-sg"
     student = local.student
   }
@@ -90,13 +90,13 @@ resource "aws_security_group" "worker_sg" {
 # 5432 PostgreSQL from web and worker sg's   
 # Five incoming rules, 1 rule to say all traffic can be outbound
 
- # Set up group
+# Set up group
 resource "aws_security_group" "data_sg" {
-  name        = "votingapp-data-sg" 
+  name        = "votingapp-data-sg"
   description = "controls inbound traffic to the Data server"
   vpc_id      = aws_vpc.main.id
- 
-# Allow SSH from the web server only! (jump host) 
+
+  # Allow SSH from the web server only! (jump host) 
   ingress {
     description     = "SSH from web server"
     from_port       = 22
@@ -105,7 +105,7 @@ resource "aws_security_group" "data_sg" {
     security_groups = [aws_security_group.web_sg.id]
   }
 
-# Allow Redis connections from Work Server
+  # Allow Redis connections from Work Server
 
   ingress {
     description     = "Redis from Web server"
@@ -115,7 +115,7 @@ resource "aws_security_group" "data_sg" {
     security_groups = [aws_security_group.web_sg.id]
   }
 
-# Allow Redis connections from the Worker server.
+  # Allow Redis connections from the Worker server.
   ingress {
     description     = "Redis from Worker server"
     from_port       = 6379
@@ -124,7 +124,7 @@ resource "aws_security_group" "data_sg" {
     security_groups = [aws_security_group.worker_sg.id]
   }
 
-# Allow PostgreSQL connections from the Web server.
+  # Allow PostgreSQL connections from the Web server.
   ingress {
     description     = "PostgreSQL from Web server"
     from_port       = 5432

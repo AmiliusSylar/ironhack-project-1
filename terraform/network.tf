@@ -6,7 +6,7 @@ resource "aws_vpc" "main" {
   enable_dns_hostnames = true
 
   tags = {
-    Name = "votingapp-vpc"
+    Name    = "votingapp-vpc"
     student = local.student
   }
 }
@@ -19,25 +19,25 @@ data "aws_availability_zones" "available" {
 
 # Create the PUBLIC subnet for the Web server. This will be where I'll put our Web Server and Nat Gateway  
 resource "aws_subnet" "public_subnet" {
-  vpc_id                  = aws_vpc.main.id                                      #Put the subnet in the main VPC that we just made earlier
-  cidr_block              = "10.0.1.0/24"                                        # Assign it this IP range. Will use 1.0 range to signify this subnet              
-  availability_zone       = data.aws_availability_zones.available.names[0]       #Use the first AZ from the list found earlier
-  map_public_ip_on_launch = true                                                 #Automatically apply it at launch. Remember comptuers need hand holding every step of the way. 
+  vpc_id                  = aws_vpc.main.id                                #Put the subnet in the main VPC that we just made earlier
+  cidr_block              = "10.0.1.0/24"                                  # Assign it this IP range. Will use 1.0 range to signify this subnet              
+  availability_zone       = data.aws_availability_zones.available.names[0] #Use the first AZ from the list found earlier
+  map_public_ip_on_launch = true                                           #Automatically apply it at launch. Remember comptuers need hand holding every step of the way. 
 
   tags = {
-    Name = "votingapp-public-subnet"
-    student = local.student    #give it my tag so that verify-teardown.sh can find it later
+    Name    = "votingapp-public-subnet"
+    student = local.student #give it my tag so that verify-teardown.sh can find it later
   }
 }
 
 ##Having a public subnet doesn't mean it's public! Why would you possibly think that? We need to connect that subnet to an internet gateway so it can talk to the outside world!
 
 # Making the Internet Gateway: connects our VPC to the internet.
-resource "aws_internet_gateway" "igw_main" {   # dashes give us syntax errors! Very bad and annoying syntax errors! USE UNDERSCORE FOR TERRAFORM NAMES!
-  vpc_id = aws_vpc.main.id      # add internet gateway ti the main VPC
+resource "aws_internet_gateway" "igw_main" { # dashes give us syntax errors! Very bad and annoying syntax errors! USE UNDERSCORE FOR TERRAFORM NAMES!
+  vpc_id = aws_vpc.main.id                   # add internet gateway ti the main VPC
 
   tags = {
-    Name = "votingapp-igw"
+    Name    = "votingapp-igw"
     student = local.student
   }
 }
@@ -53,7 +53,7 @@ resource "aws_route_table" "rt_public" {
   }
 
   tags = {
-    Name = "votingapp-public-rt"
+    Name    = "votingapp-public-rt"
     student = local.student
   }
 }
@@ -75,7 +75,7 @@ resource "aws_subnet" "private_worker" {
   map_public_ip_on_launch = false
 
   tags = {
-    Name = "votingapp-private-worker"
+    Name    = "votingapp-private-worker"
     student = local.student
   }
 }
@@ -88,7 +88,7 @@ resource "aws_subnet" "private_data" {
   map_public_ip_on_launch = false
 
   tags = {
-    Name = "votingapp-private-data"
+    Name    = "votingapp-private-data"
     student = local.student
   }
 }
@@ -100,23 +100,23 @@ resource "aws_eip" "eip_nat" {
   domain = "vpc"
 
   tags = {
-    Name = "votingapp-nat-eip"
+    Name    = "votingapp-nat-eip"
     student = local.student
   }
 }
 
 # Now let's make the Nat Gateway
 resource "aws_nat_gateway" "ngw_main" {
-  allocation_id = aws_eip.eip_nat.id            # This assigns the Elastic IP we just made to the NAT Gateway. This is how it will talk to the outside world.
-  subnet_id     = aws_subnet.public_subnet.id   # Put it in the public subnet so it can talk to the outside world. It will then relay that to the private subnets.
+  allocation_id = aws_eip.eip_nat.id          # This assigns the Elastic IP we just made to the NAT Gateway. This is how it will talk to the outside world.
+  subnet_id     = aws_subnet.public_subnet.id # Put it in the public subnet so it can talk to the outside world. It will then relay that to the private subnets.
 
   tags = {
-    Name = "votingapp-nat"                
+    Name    = "votingapp-nat"
     student = local.student
   }
 
-  depends_on = [aws_internet_gateway.igw_main]   # Tell Terraform to make sure the Internet Gateway is made first, before creating the NAT Gateway. 
-   #Otherwise it will fail because the NAT Gateway needs to talk to the Internet Gateway to work.
+  depends_on = [aws_internet_gateway.igw_main] # Tell Terraform to make sure the Internet Gateway is made first, before creating the NAT Gateway. 
+  #Otherwise it will fail because the NAT Gateway needs to talk to the Internet Gateway to work.
 }
 
 # Now we need a private route table for the private subnets. This will tell them to use the NAT Gateway to talk to the outside world.
@@ -126,7 +126,7 @@ resource "aws_route_table" "rt_private" {
   vpc_id = aws_vpc.main.id
 
   route {
-    cidr_block     = "0.0.0.0/0"     # Blocks all IPv4 traffic. AKA anything outside of this VPN
+    cidr_block     = "0.0.0.0/0" # Blocks all IPv4 traffic. AKA anything outside of this VPN
     nat_gateway_id = aws_nat_gateway.ngw_main.id
   }
 
