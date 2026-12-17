@@ -1,5 +1,5 @@
 
-# Autovotingmatically generate SSH aliases using the current EC2 IP addresses.
+# Automatically generate SSH aliases using the current EC2 IP addresses.
 
 resource "local_file" "ssh_config" {
   filename = pathexpand("~/.ssh/config.d/votingapp")
@@ -9,22 +9,28 @@ resource "local_file" "ssh_config" {
 
     Host voting-web
         HostName ${aws_instance.web.public_ip}
+        HostKeyAlias ${aws_instance.web.public_ip}
         User ubuntu
         IdentityFile ${abspath("${path.module}/../votingapp.pem")}
         IdentitiesOnly yes
+        StrictHostKeyChecking accept-new
 
     Host voting-worker
         HostName ${aws_instance.worker.private_ip}
+        HostKeyAlias ${aws_instance.worker.private_ip}
         User ubuntu
         IdentityFile ${abspath("${path.module}/../votingapp.pem")}
         IdentitiesOnly yes
+        StrictHostKeyChecking accept-new
         ProxyJump voting-web
 
     Host voting-data
         HostName ${aws_instance.data.private_ip}
+        HostKeyAlias ${aws_instance.data.private_ip}
         User ubuntu
         IdentityFile ${abspath("${path.module}/../votingapp.pem")}
         IdentitiesOnly yes
+        StrictHostKeyChecking accept-new
         ProxyJump voting-web
   EOT
 
